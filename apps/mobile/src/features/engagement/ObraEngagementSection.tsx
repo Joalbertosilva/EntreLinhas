@@ -13,7 +13,9 @@ import {
   usePublicarObraComentario,
   useToggleObraCurtida,
 } from '@/features/engagement/useObraEngagement'
+import { podeComentarPublicamente } from '@/lib/perfilLabels'
 import { SCREEN_HORIZONTAL_PADDING } from '@/lib/layout'
+import { useAuth } from '@/providers/AuthProvider'
 
 interface ObraEngagementSectionProps {
   obraId: string
@@ -32,6 +34,8 @@ export function ObraEngagementSection({
   const toggle = useToggleObraCurtida(obraId, usuarioId)
   const { data: comentarios = [], isLoading } = useObraComentarios(obraId)
   const publicar = usePublicarObraComentario(obraId, usuarioId)
+  const { profile } = useAuth()
+  const podeComentar = Boolean(usuarioId) && podeComentarPublicamente(profile?.perfil)
   const [texto, setTexto] = useState('')
   const curtido = Boolean(minha)
 
@@ -50,8 +54,18 @@ export function ObraEngagementSection({
     try {
       await publicar.mutateAsync(texto.trim())
       setTexto('')
-    } catch {
-      Alert.alert('Erro', 'Não foi possível publicar o comentário.')
+      Alert.alert('Comentário publicado', 'Sua mensagem já está visível para quem lê esta obra.')
+    } catch (e) {
+      const msg =
+        e && typeof e === 'object' && 'message' in e && typeof e.message === 'string'
+          ? e.message
+          : e instanceof Error
+            ? e.message
+            : null
+      Alert.alert(
+        'Erro',
+        msg ?? 'Não foi possível publicar o comentário. Verifique a conexão e tente de novo.',
+      )
     }
   }
 
@@ -79,7 +93,7 @@ export function ObraEngagementSection({
         totalLabel={totalLabel}
         isLoading={isLoading}
         composer={
-          usuarioId ? (
+          podeComentar ? (
             <CommentComposerBox
               value={texto}
               onChangeText={setTexto}

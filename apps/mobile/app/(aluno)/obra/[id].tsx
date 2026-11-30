@@ -18,9 +18,11 @@ import type { NativeScrollViewRef, NativeViewRef } from '@/lib/nativeRefs'
 import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll'
 import { useStackScreenInsets } from '@/lib/useStackScreenInsets'
 import { TIPO_OBRA_LABEL } from '@/lib/obraLabels'
+import { normalizeRouteId } from '@/lib/routeParams'
 
 export default function ObraDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id: rawId } = useLocalSearchParams<{ id: string | string[] }>()
+  const id = normalizeRouteId(rawId)
   const { insets, scrollPaddingBottom: stackScrollPadding } = useStackScreenInsets()
   const usuarioId = useUsuarioId()
   const { data, isLoading, isError } = useObraPublica(id)

@@ -13,3 +13,8 @@ export function isStaffPerfil(perfil: Perfil | undefined): boolean {
 export function canUseMobileApp(perfil: Perfil | undefined): boolean {
   return perfil === 'aluno' || isStaffPerfil(perfil)
 }
+
+/** Comentários públicos em conteúdo e obra da comunidade. */
+export function podeComentarPublicamente(perfil: Perfil | undefined): boolean {
+  return perfil === 'aluno' || isStaffPerfil(perfil)
+}

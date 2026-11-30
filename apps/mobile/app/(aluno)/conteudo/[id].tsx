@@ -37,10 +37,12 @@ import type { NativeScrollViewRef, NativeViewRef } from '@/lib/nativeRefs'
 import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll'
 import { useStackScreenInsets } from '@/lib/useStackScreenInsets'
 import { READER_PARAGRAPH_TEXT_PROPS } from '@/lib/readerTypography'
+import { normalizeRouteId } from '@/lib/routeParams'
 import { useUsuarioId } from '@/lib/useUsuarioId'
 
 export default function ConteudoDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id: rawId } = useLocalSearchParams<{ id: string | string[] }>()
+  const id = normalizeRouteId(rawId)
   const { insets, scrollPaddingBottom: stackScrollPadding } = useStackScreenInsets()
   const usuarioId = useUsuarioId()
   const { data, isLoading, isError } = useConteudoDetail(id)
