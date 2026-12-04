@@ -1,4 +1,4 @@
-import { Platform } from 'react-native'
+import { Platform } from 'react-native-original'
 
 /**
  * Tipografia controlada só pelo app (FAB A+/A-), não pelo tamanho de fonte do sistema.

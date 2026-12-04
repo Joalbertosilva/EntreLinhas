@@ -5,6 +5,10 @@ import { ScrollReveal } from '@/features/app'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { AdminPaginatedSection } from '@/components/admin/AdminPaginatedSection'
+import { NumberedPagination } from '@/components/ui/NumberedPagination'
+import { useAdminPagination } from '@/hooks/useAdminPagination'
+import { ADMIN_PAGE_SIZES } from '@/lib/adminPagination'
 import { supabase } from '@/lib/supabase'
 
 export const Route = createFileRoute('/admin/obras')({
@@ -38,6 +42,8 @@ function AdminObrasPage() {
     },
   })
 
+  const pagination = useAdminPagination(obras, ADMIN_PAGE_SIZES.obras, 'obras')
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -55,8 +61,9 @@ function AdminObrasPage() {
               aqui.
             </p>
           ) : (
+            <AdminPaginatedSection page={pagination.page}>
             <ul className="divide-y divide-border">
-              {obras.map((obra) => (
+              {pagination.pageItems.map((obra) => (
                 <li key={obra.id} className="px-5 py-4 sm:px-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -87,6 +94,16 @@ function AdminObrasPage() {
                 </li>
               ))}
             </ul>
+            {pagination.showPagination ? (
+              <NumberedPagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                totalItems={pagination.totalItems}
+                pageSize={pagination.pageSize}
+                onPageChange={pagination.goToPage}
+              />
+            ) : null}
+            </AdminPaginatedSection>
           )}
         </Card>
       </ScrollReveal>

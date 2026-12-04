@@ -32,6 +32,10 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
+import { AdminPaginatedSection } from '@/components/admin/AdminPaginatedSection'
+import { NumberedPagination } from '@/components/ui/NumberedPagination'
+import { useAdminPagination } from '@/hooks/useAdminPagination'
+import { ADMIN_PAGE_SIZES } from '@/lib/adminPagination'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/admin/auditoria')({
@@ -81,6 +85,13 @@ function AuditoriaPage() {
     if (!logs) return []
     return filterAuditLogs(logs, categoria, search, flowAcoesFilter)
   }, [logs, categoria, search, flowAcoesFilter])
+
+  const auditResetKey = `${categoria}|${search}|${flowAcoesFilter?.join(',') ?? ''}|${flowStepId ?? ''}`
+  const auditPagination = useAdminPagination(
+    filtered,
+    ADMIN_PAGE_SIZES.auditoria,
+    auditResetKey,
+  )
 
   const hasFlowFilter =
     flowStepId !== null || (flowAcoesFilter !== null && flowAcoesFilter.length > 0)
@@ -231,25 +242,47 @@ function AuditoriaPage() {
         </div>
 
         {viewTab === 'lista' ? (
-          <AuditListView
-            logs={filtered}
-            isLoading={isLoading}
-            selectedId={selectedLog?.id ?? null}
-            onSelect={setSelectedLog}
-            emptyMessage={emptyMessage}
-          />
+          <AdminPaginatedSection page={auditPagination.page}>
+            <AuditListView
+              logs={auditPagination.pageItems}
+              isLoading={isLoading}
+              selectedId={selectedLog?.id ?? null}
+              onSelect={setSelectedLog}
+              emptyMessage={emptyMessage}
+            />
+            {auditPagination.showPagination ? (
+              <NumberedPagination
+                page={auditPagination.page}
+                totalPages={auditPagination.totalPages}
+                totalItems={auditPagination.totalItems}
+                pageSize={auditPagination.pageSize}
+                onPageChange={auditPagination.goToPage}
+              />
+            ) : null}
+          </AdminPaginatedSection>
         ) : null}
 
         {viewTab === 'timeline' ? (
           isLoading ? (
             <div className="p-8 text-center text-sm text-text-muted">Carregando...</div>
           ) : (
-            <AuditTimelineView
-              logs={filtered}
-              selectedId={selectedLog?.id ?? null}
-              onSelect={setSelectedLog}
-              emptyMessage={emptyMessage}
-            />
+            <AdminPaginatedSection page={auditPagination.page}>
+              <AuditTimelineView
+                logs={auditPagination.pageItems}
+                selectedId={selectedLog?.id ?? null}
+                onSelect={setSelectedLog}
+                emptyMessage={emptyMessage}
+              />
+              {auditPagination.showPagination ? (
+                <NumberedPagination
+                  page={auditPagination.page}
+                  totalPages={auditPagination.totalPages}
+                  totalItems={auditPagination.totalItems}
+                  pageSize={auditPagination.pageSize}
+                  onPageChange={auditPagination.goToPage}
+                />
+              ) : null}
+            </AdminPaginatedSection>
           )
         ) : null}
 

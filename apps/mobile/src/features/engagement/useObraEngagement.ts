@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { validatePublicCommentText } from '@tcc-sistema/schemas'
 import { supabase } from '@/lib/supabase'
 
 export interface ObraComentarioComAutor {
@@ -82,11 +83,27 @@ export function usePublicarObraComentario(obraId: string, usuarioId: string | un
   return useMutation({
     mutationFn: async (texto: string) => {
       if (!usuarioId) throw new Error('Sessão inválida')
+      const checked = validatePublicCommentText(texto)
+      if (!checked.ok) throw new Error(checked.message)
       const { error } = await supabase.from('obra_comentarios').insert({
         usuario_id: usuarioId,
         obra_id: obraId,
-        texto: texto.trim(),
+        texto: checked.value,
       })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['obra-comentarios', obraId] })
+    },
+  })
+}
+
+export function useModerarObraComentario(obraId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (comentarioId: string) => {
+      const { error } = await supabase.from('obra_comentarios').delete().eq('id', comentarioId)
       if (error) throw error
     },
     onSuccess: () => {

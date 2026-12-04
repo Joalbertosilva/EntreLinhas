@@ -228,3 +228,11 @@ export function nomeUsuarioToAuthEmail(nomeUsuario: string): string {
 export function authEmailToNomeUsuario(email: string): string {
   return email.replace(/@tcc-sistema\.internal$/i, '');
 }
+
+export {
+  PUBLIC_COMMENT_MAX_LENGTH,
+  PUBLIC_COMMENT_MIN_LENGTH,
+  PUBLIC_COMMENT_RULES_HINT,
+  publicCommentTextSchema,
+  validatePublicCommentText,
+} from './publicComment';

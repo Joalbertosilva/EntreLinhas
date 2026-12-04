@@ -8,6 +8,7 @@ import { formatRelativeTime } from '@/lib/formatRelativeTime'
 
 interface PublicCommentsSectionShellProps {
   totalLabel: string
+  rulesHint?: string
   isLoading?: boolean
   composer?: ReactNode
   children: ReactNode
@@ -15,6 +16,7 @@ interface PublicCommentsSectionShellProps {
 
 export function PublicCommentsSectionShell({
   totalLabel,
+  rulesHint,
   isLoading,
   composer,
   children,
@@ -52,7 +54,8 @@ export function PublicCommentsSectionShell({
               </View>
               <Text className="mt-1 font-sans text-sm leading-relaxed text-text-muted">{totalLabel}</Text>
               <Text className="mt-1.5 font-sans text-xs leading-relaxed text-text-muted/90">
-                Compartilhe o que achou da leitura — visível para toda a turma.
+                {rulesHint ??
+                  'Compartilhe o que achou da leitura — visível para toda a turma.'}
               </Text>
             </View>
           </View>
@@ -103,7 +106,9 @@ interface PublicCommentBubbleProps {
   isMine?: boolean
   onEdit?: () => void
   onDelete?: () => void
+  onModerateRemove?: () => void
   deleting?: boolean
+  moderating?: boolean
 }
 
 export function PublicCommentBubble({
@@ -113,7 +118,9 @@ export function PublicCommentBubble({
   isMine,
   onEdit,
   onDelete,
+  onModerateRemove,
   deleting = false,
+  moderating = false,
 }: PublicCommentBubbleProps) {
   const nome = nomeCompleto.split(' ')[0]
 
@@ -143,12 +150,12 @@ export function PublicCommentBubble({
           <Text className="font-sans text-base leading-relaxed text-text">{texto}</Text>
         </View>
 
-        {isMine && (onEdit || onDelete) ? (
+        {(isMine && (onEdit || onDelete)) || onModerateRemove ? (
           <View className="mt-2 flex-row flex-wrap items-center gap-1">
             {onEdit ? (
               <Pressable
                 onPress={onEdit}
-                disabled={deleting}
+                disabled={deleting || moderating}
                 accessibilityRole="button"
                 accessibilityLabel="Editar comentário"
                 className="flex-row items-center gap-1 rounded-full px-2 py-1 active:bg-white/80"
@@ -160,13 +167,25 @@ export function PublicCommentBubble({
             {onDelete ? (
               <Pressable
                 onPress={onDelete}
-                disabled={deleting}
+                disabled={deleting || moderating}
                 accessibilityRole="button"
                 accessibilityLabel="Excluir comentário"
                 className="flex-row items-center gap-1 rounded-full px-2 py-1 active:bg-red-50"
               >
                 <Trash2 color="#dc2626" size={12} strokeWidth={2} />
                 <Text className="font-sans-semibold text-xs text-error">Excluir</Text>
+              </Pressable>
+            ) : null}
+            {onModerateRemove ? (
+              <Pressable
+                onPress={onModerateRemove}
+                disabled={moderating}
+                accessibilityRole="button"
+                accessibilityLabel="Remover comentário pela moderação"
+                className="flex-row items-center gap-1 rounded-full px-2 py-1 active:bg-red-50"
+              >
+                <Trash2 color="#dc2626" size={12} strokeWidth={2} />
+                <Text className="font-sans-semibold text-xs text-error">Remover (moderação)</Text>
               </Pressable>
             ) : null}
           </View>

@@ -7057,6 +7057,27 @@
   }
 }
 
+@keyframes admin-paginated-slice {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-paginated-slice {
+  animation: admin-paginated-slice 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-paginated-slice {
+    animation: none;
+  }
+}
+
 @keyframes auth-hero-enter {
   from {
     opacity: 0;

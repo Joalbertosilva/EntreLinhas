@@ -1,4 +1,5 @@
 import type { InteracaoComAutor, Tema } from '@tcc-sistema/types'
+import { PUBLIC_COMMENT_RULES_HINT } from '@tcc-sistema/schemas'
 import { Heart, Lock, Volume2, VolumeX } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -20,12 +21,13 @@ import {
 } from '@/features/engagement/PublicCommentsUI'
 import { useAccessibility } from '@/features/accessibility/AccessibilityProvider'
 import { useSpeechContext } from '@/features/accessibility/SpeechProvider'
-import { podeComentarPublicamente } from '@/lib/perfilLabels'
+import { isStaffPerfil, podeComentarPublicamente } from '@/lib/perfilLabels'
 import { SCREEN_HORIZONTAL_PADDING } from '@/lib/layout'
 import { useAuth } from '@/providers/AuthProvider'
 import {
   useComentariosPublicos,
   useExcluirInteracao,
+  useModerarComentarioPublico,
   useMinhaCurtida,
   useMinhasInteracoes,
   useSalvarInteracao,
@@ -314,7 +316,9 @@ export function ConteudoComentariosSection({
   const { data: comentarios = [], isLoading } = useComentariosPublicos(conteudoId)
   const salvar = useSalvarInteracao(conteudoId, usuarioId)
   const excluir = useExcluirInteracao(conteudoId, usuarioId)
+  const moderar = useModerarComentarioPublico(conteudoId)
   const { profile } = useAuth()
+  const isStaff = isStaffPerfil(profile?.perfil)
   const podeComentar = Boolean(usuarioId) && podeComentarPublicamente(profile?.perfil)
   const [novoTexto, setNovoTexto] = useState('')
   const [editandoId, setEditandoId] = useState<string | null>(null)
@@ -364,6 +368,30 @@ export function ConteudoComentariosSection({
     setEditTexto('')
   }
 
+  const handleModerarComentario = (comentario: InteracaoComAutor) => {
+    Alert.alert(
+      'Remover comentário indevido',
+      'Como professor ou administrador, você pode retirar este comentário público da turma. Deseja continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Remover',
+          style: 'destructive',
+          onPress: () => {
+            void (async () => {
+              try {
+                await moderar.mutateAsync(comentario.id)
+                if (editandoId === comentario.id) cancelarEdicao()
+              } catch {
+                Alert.alert('Erro', 'Não foi possível remover o comentário.')
+              }
+            })()
+          },
+        },
+      ],
+    )
+  }
+
   const handleExcluirComentario = (comentario: InteracaoComAutor) => {
     Alert.alert('Excluir comentário', 'Seu comentário público será removido. Deseja continuar?', [
       { text: 'Cancelar', style: 'cancel' },
@@ -405,6 +433,7 @@ export function ConteudoComentariosSection({
     <View style={{ marginHorizontal: SCREEN_HORIZONTAL_PADDING }} className="pb-2">
       <PublicCommentsSectionShell
         totalLabel={totalLabel}
+        rulesHint={PUBLIC_COMMENT_RULES_HINT}
         isLoading={isLoading}
         composer={
           podeComentar ? (
@@ -432,7 +461,10 @@ export function ConteudoComentariosSection({
                 onCancelarEdicao={cancelarEdicao}
                 onSalvarEdicao={() => void handleSalvarEdicao()}
                 onExcluir={() => handleExcluirComentario(c)}
+                podeModerar={isStaff && c.usuario_id !== usuarioId}
+                onModerarExcluir={() => handleModerarComentario(c)}
                 excluindo={excluir.isPending}
+                moderando={moderar.isPending}
                 salvando={salvar.isPending}
                 onInputFocus={scrollToEnd}
               />
@@ -456,7 +488,10 @@ function ComentarioPublicoCard({
   onCancelarEdicao,
   onSalvarEdicao,
   onExcluir,
+  podeModerar = false,
+  onModerarExcluir,
   excluindo = false,
+  moderando = false,
   salvando = false,
   onInputFocus,
 }: {
@@ -469,7 +504,10 @@ function ComentarioPublicoCard({
   onCancelarEdicao?: () => void
   onSalvarEdicao?: () => void
   onExcluir?: () => void
+  podeModerar?: boolean
+  onModerarExcluir?: () => void
   excluindo?: boolean
+  moderando?: boolean
   salvando?: boolean
   onInputFocus?: () => void
 }) {
@@ -502,7 +540,9 @@ function ComentarioPublicoCard({
       isMine={isMine}
       onEdit={isMine ? onIniciarEdicao : undefined}
       onDelete={isMine ? onExcluir : undefined}
+      onModerateRemove={podeModerar ? onModerarExcluir : undefined}
       deleting={excluindo}
+      moderating={moderando}
     />
   )
 }

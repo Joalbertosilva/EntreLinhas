@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Text, View } from 'react-native'
+import { Platform, Text, View, useWindowDimensions } from 'react-native-original'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated'
+import { useBrandFontsReady } from '@/providers/FontsProvider'
 import { BRAND } from '@/lib/brandTheme'
 
 function LoadingDot({ delay }: { delay: number }) {
@@ -55,23 +56,32 @@ export function SplashLoadingCaption({
   visible = true,
   message = 'Abrindo sua biblioteca',
 }: SplashLoadingCaptionProps) {
+  const fontsReady = useBrandFontsReady()
+  const { width: screenWidth } = useWindowDimensions()
+  const textMaxWidth = Math.max(260, screenWidth - 48)
   const opacity = useSharedValue(0)
 
   useEffect(() => {
+    if (!fontsReady) return
     opacity.value = withDelay(200, withTiming(visible ? 1 : 0, { duration: 450 }))
-  }, [opacity, visible])
+  }, [fontsReady, opacity, visible])
 
   const wrapStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
-    transform: [{ translateY: (1 - opacity.value) * 6 }],
   }))
 
   return (
-    <Animated.View style={[wrapStyle, { alignItems: 'center', width: '100%', paddingHorizontal: 24 }]}>
+    <Animated.View
+      style={[wrapStyle, { alignItems: 'center', width: '100%', maxWidth: textMaxWidth, paddingHorizontal: 16 }]}
+    >
       <Text
+        allowFontScaling={false}
+        accessibilityRole="text"
+        {...(Platform.OS === 'android' ? ({ includeFontPadding: true } as const) : {})}
         style={{
           textAlign: 'center',
-          fontFamily: 'PlusJakartaSans_500Medium',
+          width: '100%',
+          fontFamily: fontsReady ? 'PlusJakartaSans_500Medium' : undefined,
           fontSize: 14,
           lineHeight: 21,
           color: BRAND.textMuted,

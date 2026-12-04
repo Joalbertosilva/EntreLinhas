@@ -34,6 +34,7 @@ export default function AlunoLayout() {
           <Stack.Screen name="perfil" />
           <Stack.Screen name="progresso" />
           <Stack.Screen name="alterar-senha" />
+          <Stack.Screen name="painel-admin" />
           <Stack.Screen name="minha-obra" />
           <Stack.Screen name="conteudo/[id]" />
           <Stack.Screen name="obra/[id]" />

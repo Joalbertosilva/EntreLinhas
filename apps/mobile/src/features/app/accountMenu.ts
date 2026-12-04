@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native'
 import {
   BookOpen,
-  ExternalLink,
   Home,
+  KeyRound,
   Info,
   Library,
   Lock,
@@ -25,7 +25,7 @@ export interface AccountMenuItem {
   hint?: string
   icon: LucideIcon
   staffOnly?: boolean
-  action?: 'accessibility' | 'admin-panel'
+  action?: 'accessibility'
 }
 
 export interface DrawerNavItem {
@@ -82,12 +82,11 @@ export const ACCOUNT_MENU_ITEMS: AccountMenuItem[] = [
 ]
 
 export const ADMIN_ACCOUNT_ITEM: AccountMenuItem = {
-  href: '',
+  href: '/(aluno)/painel-admin',
   label: 'Painel administrativo',
-  hint: 'Gerenciar conteúdos e usuários na web',
-  icon: ExternalLink,
+  hint: 'Recuperação de senha dos alunos',
+  icon: KeyRound,
   staffOnly: true,
-  action: 'admin-panel',
 }
 
 export const DRAWER_MAIN_LINKS: DrawerNavItem[] = [

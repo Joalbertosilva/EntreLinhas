@@ -1,6 +1,9 @@
 /** Créditos institucionais — espelhar em `apps/web/src/features/auth/platformCredits.ts`. */
 
-export const PLATFORM_APP_VERSION = '1.0.0'
+import { getPlatformAppVersionLabel } from '@/lib/appVersion'
+
+/** Versão do binário (EAS / app.json), ex.: `1.0.8 (4)`. */
+export const PLATFORM_APP_VERSION = getPlatformAppVersionLabel()
 
 export const PLATFORM_SUPPORT_EMAIL = 'entrelinhas@cesmac.edu.br'
 

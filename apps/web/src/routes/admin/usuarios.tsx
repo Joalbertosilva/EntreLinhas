@@ -26,6 +26,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/Table'
+import { AdminPaginatedSection } from '@/components/admin/AdminPaginatedSection'
+import { NumberedPagination } from '@/components/ui/NumberedPagination'
+import { useAdminPagination } from '@/hooks/useAdminPagination'
+import { ADMIN_PAGE_SIZES } from '@/lib/adminPagination'
 
 export const Route = createFileRoute('/admin/usuarios')({
   beforeLoad: async () => {
@@ -88,6 +92,9 @@ function UsuariosPage() {
       return matchSearch && matchPerfil
     })
   }, [usuarios, search, filterPerfil])
+
+  const listResetKey = `${search}|${filterPerfil}`
+  const pagination = useAdminPagination(filtered, ADMIN_PAGE_SIZES.usuarios, listResetKey)
 
   const toggleStatus = useMutation({
     mutationFn: async ({ id, status, nome_usuario }: { id: string; status: boolean; nome_usuario: string }) => {
@@ -153,6 +160,7 @@ function UsuariosPage() {
         {isLoading ? (
           <TableSkeleton rows={6} />
         ) : (
+          <AdminPaginatedSection page={pagination.page}>
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -174,7 +182,7 @@ function UsuariosPage() {
                   }
                 />
               ) : (
-                filtered.map((u) => (
+                pagination.pageItems.map((u) => (
                   <TableRow key={u.id} className="transition-colors duration-200">
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -234,12 +242,20 @@ function UsuariosPage() {
               )}
             </TableBody>
           </Table>
-        )}
-
-        {!isLoading && filtered.length > 0 && (
-          <div className="border-t border-border/80 px-4 py-3 text-xs text-text-muted">
-            {filtered.length} de {usuarios?.length ?? 0} usuário(s)
-          </div>
+          {pagination.showPagination ? (
+            <NumberedPagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalItems}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.goToPage}
+            />
+          ) : filtered.length > 0 ? (
+            <div className="border-t border-border/80 px-4 py-3 text-xs text-text-muted">
+              {filtered.length} de {usuarios?.length ?? 0} usuário(s)
+            </div>
+          ) : null}
+          </AdminPaginatedSection>
         )}
       </Card>
 

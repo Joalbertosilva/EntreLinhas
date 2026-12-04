@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { View } from 'react-native'
+import { ScrollView, View, useWindowDimensions } from 'react-native-original'
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SplashAmbientBackground } from '@/components/splash/SplashAmbientBackground'
@@ -15,10 +15,13 @@ interface AnimatedSplashProps {
 
 export function AnimatedSplash({ exiting = false, onExitComplete }: AnimatedSplashProps) {
   const insets = useSafeAreaInsets()
+  const { height: screenHeight } = useWindowDimensions()
   const handoffScheduled = useRef(false)
   const screenOpacity = useSharedValue(1)
   const brandOpacity = useSharedValue(1)
   const captionOpacity = useSharedValue(1)
+  const compact = screenHeight < 700
+  const bookSize = compact ? 88 : 104
 
   const scheduleNativeHandoff = useCallback(() => {
     if (handoffScheduled.current) return
@@ -39,7 +42,6 @@ export function AnimatedSplash({ exiting = false, onExitComplete }: AnimatedSpla
   useEffect(() => {
     if (!exiting) return
 
-    // Marca + texto somem primeiro e rápido; livro e fundo seguem um instante.
     brandOpacity.value = withTiming(0, { duration: 140, easing: Easing.in(Easing.quad) })
     captionOpacity.value = withTiming(0, { duration: 120, easing: Easing.in(Easing.quad) })
 
@@ -57,7 +59,6 @@ export function AnimatedSplash({ exiting = false, onExitComplete }: AnimatedSpla
 
   const brandStyle = useAnimatedStyle(() => ({
     opacity: brandOpacity.value,
-    transform: [{ translateY: (1 - brandOpacity.value) * -12 }],
   }))
 
   const captionStyle = useAnimatedStyle(() => ({
@@ -68,25 +69,30 @@ export function AnimatedSplash({ exiting = false, onExitComplete }: AnimatedSpla
     <Animated.View style={[{ flex: 1 }, screenStyle]} onLayout={scheduleNativeHandoff}>
       <SplashAmbientBackground />
 
-      <View
-        style={{
-          flex: 1,
-          paddingTop: insets.top + 12,
-          paddingBottom: insets.bottom + 20,
-          paddingHorizontal: 28,
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: insets.top + (compact ? 8 : 12),
+          paddingBottom: insets.bottom + (compact ? 12 : 20),
+          paddingHorizontal: 20,
+          justifyContent: 'space-between',
         }}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        overScrollMode="never"
       >
-        <Animated.View style={[{ flex: 1, justifyContent: 'center' }, brandStyle]}>
+        <Animated.View style={[{ flexGrow: 1, justifyContent: 'center', paddingVertical: 8 }, brandStyle]}>
           <SplashBrandLockup />
         </Animated.View>
 
         <View style={{ alignItems: 'center', paddingBottom: 8 }}>
-          <SplashBookHero size={104} exiting={exiting} launchHandoff />
+          <SplashBookHero size={bookSize} exiting={exiting} launchHandoff />
           <Animated.View style={[captionStyle, { marginTop: 8, width: '100%' }]}>
             <SplashLoadingCaption visible={!exiting} />
           </Animated.View>
         </View>
-      </View>
+      </ScrollView>
     </Animated.View>
   )
 }

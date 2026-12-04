@@ -35,8 +35,10 @@ export const TAB_BAR_PADDING_TOP = 6
 export const TAB_BAR_MIN_BOTTOM = { ios: 18, android: 16 } as const
 /** Rótulos da tab bar — tamanho fixo (não escala) para não cortar em aparelhos estreitos. */
 export const TAB_BAR_LABEL_FONT_SIZE = 11
-/** Espaço extra abaixo do último bloco (rolagem até a tab bar, sem vão grande). */
-export const TAB_SCROLL_EXTRA = 4
+/** Folga extra no fim do scroll em telas com tab bar (só soma; ver TAB_SCROLL_TAB_BAR_TRIM). */
+export const TAB_SCROLL_EXTRA = 0
+/** Reduz o padding inferior do scroll nas abas — aproxima o último conteúdo dos botões de navegação. */
+export const TAB_SCROLL_TAB_BAR_TRIM = 58
 
 /** Botão flutuante de acessibilidade. */
 export const ACCESSIBILITY_FAB_SIZE = 44
@@ -68,8 +70,10 @@ export function accessibilityFabBottomOnStack(insets: Pick<EdgeInsets, 'bottom'>
 
 export function tabScrollPaddingBottom(insets: Pick<EdgeInsets, 'bottom'>, fontMultiplier = 1) {
   const tabBar = tabBarTotalHeight(insets, fontMultiplier)
-  // Padding só para a tab bar (+ respiro). FAB fica à direita e não precisa dobrar a altura útil.
-  return tabBar + TAB_SCROLL_EXTRA
+  const trimmed = tabBar - TAB_SCROLL_TAB_BAR_TRIM + TAB_SCROLL_EXTRA
+  // Mínimo: safe area + uma faixa (~ícones/rótulos); permite trim maior sem sumir conteúdo atrás da barra.
+  const floor = tabBarBottomInset(insets) + 26
+  return Math.max(trimmed, floor)
 }
 
 export function stackScrollPaddingBottom(insets: Pick<EdgeInsets, 'bottom'>) {

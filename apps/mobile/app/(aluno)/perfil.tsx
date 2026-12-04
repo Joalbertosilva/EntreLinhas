@@ -1,7 +1,7 @@
-import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
-import { BookOpen, ChevronRight, ExternalLink, Lock, PenLine, Sparkles, Type } from 'lucide-react-native'
+import { BookOpen, ChevronRight, KeyRound, Lock, PenLine, Sparkles, Type } from 'lucide-react-native'
 import { A11yScreen } from '@/components/layout/A11yScreen'
 import { PlatformBackground } from '@/components/layout/PlatformBackground'
 import { ScreenBackHeader } from '@/components/layout/ScreenBackHeader'
@@ -15,7 +15,6 @@ import { faixaDoNivel, tituloJornada } from '@/lib/alunoProgress'
 import { SCREEN_HORIZONTAL_PADDING } from '@/lib/layout'
 import { useStackScreenInsets } from '@/lib/useStackScreenInsets'
 import { isStaffPerfil, PERFIL_LABELS } from '@/lib/perfilLabels'
-import { getAdminWebUrl } from '@/lib/webAppUrl'
 import { PlatformInfoSection } from '@/features/about/PlatformInfoSection'
 import { useAuth } from '@/providers/AuthProvider'
 
@@ -39,20 +38,6 @@ export default function PerfilScreen() {
   const handleSignOut = async () => {
     await signOut()
     router.replace('/(auth)/login')
-  }
-
-  const openAdminPanel = async () => {
-    const url = getAdminWebUrl()
-    try {
-      const supported = await Linking.canOpenURL(url)
-      if (!supported) {
-        Alert.alert('Gerenciador web', `Abra no navegador: ${url}`)
-        return
-      }
-      await Linking.openURL(url)
-    } catch {
-      Alert.alert('Gerenciador web', `Não foi possível abrir o link. Acesse: ${url}`)
-    }
   }
 
   const faixa = progress ? faixaDoNivel(progress.nivel) : faixaDoNivel(1)
@@ -218,10 +203,10 @@ export default function PerfilScreen() {
               {isStaff ? (
                 <ProfileMenuItem
                   variant="list"
-                  icon={ExternalLink}
+                  icon={KeyRound}
                   label="Painel administrativo"
-                  hint="Gerenciar usuários, conteúdos e alunos na web"
-                  onPress={() => void openAdminPanel()}
+                  hint="Recuperação de senha dos alunos"
+                  onPress={() => router.push('/(aluno)/painel-admin')}
                   color="#1c756a"
                   bg="#e8f7f4"
                   isLast

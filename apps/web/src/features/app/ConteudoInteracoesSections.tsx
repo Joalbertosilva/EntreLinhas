@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import { Loader2, Lock, MessageCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import type { InteracaoComAutor, Tema } from '@tcc-sistema/types'
+import { PUBLIC_COMMENT_MAX_LENGTH, PUBLIC_COMMENT_RULES_HINT } from '@tcc-sistema/schemas'
 import { Speakable } from '@/features/accessibility/Speakable'
+import { useAuth } from '@/features/auth/AuthProvider'
 import { getReflexaoDisplay } from '@/features/conteudos/conteudoReflexao'
 import {
   useComentariosPublicos,
   useExcluirInteracao,
+  useModerarComentarioPublico,
   useMinhasInteracoes,
   useSalvarInteracao,
 } from '@/features/app/useConteudoEngagement'
@@ -214,14 +217,17 @@ export function ConteudoComentariosSection({
   usuarioId,
   variant = 'default',
 }: ConteudoComentariosSectionProps) {
+  const { isStaff } = useAuth()
   const { data: comentarios = [], isLoading } = useComentariosPublicos(conteudoId)
   const salvar = useSalvarInteracao(conteudoId, usuarioId)
   const excluir = useExcluirInteracao(conteudoId, usuarioId)
+  const moderar = useModerarComentarioPublico(conteudoId)
 
   const [novoTexto, setNovoTexto] = useState('')
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [editTexto, setEditTexto] = useState('')
   const [excluirId, setExcluirId] = useState<string | null>(null)
+  const [moderarId, setModerarId] = useState<string | null>(null)
 
   const comentariosOrdenados = [...comentarios].sort(
     (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
@@ -239,8 +245,8 @@ export function ConteudoComentariosSection({
       })
       setNovoTexto('')
       toast.success('Comentário publicado')
-    } catch {
-      toast.error('Não foi possível publicar')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível publicar')
     }
   }
 
@@ -281,6 +287,18 @@ export function ConteudoComentariosSection({
       toast.success('Comentário excluído')
     } catch {
       toast.error('Não foi possível excluir o comentário')
+    }
+  }
+
+  const handleConfirmModerar = async () => {
+    if (!moderarId) return
+    try {
+      await moderar.mutateAsync(moderarId)
+      if (editandoId === moderarId) cancelarEdicao()
+      setModerarId(null)
+      toast.success('Comentário removido pela moderação')
+    } catch {
+      toast.error('Não foi possível remover o comentário')
     }
   }
 
@@ -342,8 +360,11 @@ export function ConteudoComentariosSection({
                     onCancelarEdicao={cancelarEdicao}
                     onSalvarEdicao={handleSalvarEdicao}
                     onExcluir={() => setExcluirId(c.id)}
+                    podeModerar={isStaff && c.usuario_id !== usuarioId}
+                    onModerarExcluir={() => setModerarId(c.id)}
                     salvando={salvar.isPending}
                     excluindo={excluir.isPending}
+                    moderando={moderar.isPending}
                   />
                 </Speakable>
               </li>
@@ -372,8 +393,10 @@ export function ConteudoComentariosSection({
             value={novoTexto}
             onChange={(e) => setNovoTexto(e.target.value)}
             placeholder="Escreva um comentário..."
+            maxLength={PUBLIC_COMMENT_MAX_LENGTH}
             className="min-h-[72px] resize-none"
           />
+          <p className="mt-1.5 text-xs text-text-muted">{PUBLIC_COMMENT_RULES_HINT}</p>
         </div>
         <Button
           size="sm"
@@ -403,6 +426,18 @@ export function ConteudoComentariosSection({
         loading={excluir.isPending}
         onConfirm={() => void handleConfirmExcluir()}
       />
+
+      <ConfirmDialog
+        open={moderarId !== null}
+        onOpenChange={(open) => {
+          if (!open) setModerarId(null)
+        }}
+        title="Remover comentário indevido"
+        description="Como professor ou administrador, você pode retirar este comentário público da turma. Deseja continuar?"
+        confirmLabel="Remover"
+        loading={moderar.isPending}
+        onConfirm={() => void handleConfirmModerar()}
+      />
     </section>
   )
 }
@@ -418,8 +453,11 @@ function ComentarioPublicoCard({
   onCancelarEdicao,
   onSalvarEdicao,
   onExcluir,
+  podeModerar = false,
+  onModerarExcluir,
   salvando = false,
   excluindo = false,
+  moderando = false,
 }: {
   comentario: InteracaoComAutor
   variant?: 'default' | 'book'
@@ -431,8 +469,11 @@ function ComentarioPublicoCard({
   onCancelarEdicao?: () => void
   onSalvarEdicao?: () => void
   onExcluir?: () => void
+  podeModerar?: boolean
+  onModerarExcluir?: () => void
   salvando?: boolean
   excluindo?: boolean
+  moderando?: boolean
 }) {
   const nomeCompleto = comentario.profiles?.nome ?? 'Aluno'
   const nome = nomeCompleto.split(' ')[0]
@@ -473,24 +514,38 @@ function ComentarioPublicoCard({
               <p className="mt-1 whitespace-pre-wrap text-base leading-relaxed text-text">
                 {comentario.texto}
               </p>
-              {isMine && (
+              {(isMine || podeModerar) && (
                 <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={onIniciarEdicao}
-                    disabled={excluindo}
-                    className="text-xs font-semibold text-text-muted transition-colors hover:text-primary disabled:opacity-50"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onExcluir}
-                    disabled={excluindo}
-                    className="text-xs font-semibold text-error transition-opacity hover:opacity-80 disabled:opacity-50"
-                  >
-                    Excluir
-                  </button>
+                  {isMine && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={onIniciarEdicao}
+                        disabled={excluindo || moderando}
+                        className="text-xs font-semibold text-text-muted transition-colors hover:text-primary disabled:opacity-50"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onExcluir}
+                        disabled={excluindo || moderando}
+                        className="text-xs font-semibold text-error transition-opacity hover:opacity-80 disabled:opacity-50"
+                      >
+                        Excluir
+                      </button>
+                    </>
+                  )}
+                  {podeModerar && (
+                    <button
+                      type="button"
+                      onClick={onModerarExcluir}
+                      disabled={moderando}
+                      className="text-xs font-semibold text-error transition-opacity hover:opacity-80 disabled:opacity-50"
+                    >
+                      Remover (moderação)
+                    </button>
+                  )}
                 </div>
               )}
             </>

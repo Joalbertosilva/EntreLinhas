@@ -3,7 +3,7 @@
     "name": "EntreLinhas",
     "slug": "entrelinhas",
     "owner": "137588",
-    "version": "1.0.8",
+    "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon-manifest.png",
     "platforms": [
@@ -24,7 +24,7 @@
       "icon": "./assets/images/app-icon-manifest.png"
     },
     "android": {
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app-icon-manifest.png",
         "backgroundColor": "#f8fbfe"

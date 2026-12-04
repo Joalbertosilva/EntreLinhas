@@ -86,14 +86,10 @@ export default function HomeScreen() {
             <ObrasSectionRail />
             <ContentSectionRail section={HOME_SECTIONS[0]!} />
 
-            {CATALOG_SECTIONS.map((section, index) => (
+            {CATALOG_SECTIONS.map((section) => (
               <View key={section.id} collapsable={false}>
                 <ContentSectionRail section={section} />
-                <CatalogVideoStrip
-                  section={section}
-                  isLastOnHome={index === CATALOG_SECTIONS.length - 1}
-                  motionEnabled={isHomeFocused}
-                />
+                <CatalogVideoStrip section={section} motionEnabled={isHomeFocused} />
               </View>
             ))}
           </View>

@@ -16,10 +16,13 @@ import { buildObraPublicaBookPages, getObraPageStorageKey } from '@/features/app
 import type { ObraPublica } from '@/features/app/useMinhaObra'
 import {
   useMinhaObraCurtida,
+  useModerarObraComentario,
   useObraComentarios,
   usePublicarObraComentario,
   useToggleObraCurtida,
 } from '@/features/app/useObraEngagement'
+import { PUBLIC_COMMENT_MAX_LENGTH, PUBLIC_COMMENT_RULES_HINT } from '@tcc-sistema/schemas'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -256,9 +259,12 @@ function ObraComentariosSection({
   obraId: string
   usuarioId: string | undefined
 }) {
+  const { isStaff } = useAuth()
   const { data: comentarios = [], isLoading } = useObraComentarios(obraId)
   const publicar = usePublicarObraComentario(obraId, usuarioId)
+  const moderar = useModerarObraComentario(obraId)
   const [texto, setTexto] = useState('')
+  const [moderarId, setModerarId] = useState<string | null>(null)
 
   const handleSubmit = async () => {
     if (!texto.trim()) {
@@ -269,8 +275,8 @@ function ObraComentariosSection({
       await publicar.mutateAsync(texto)
       setTexto('')
       toast.success('Comentário publicado')
-    } catch {
-      toast.error('Não foi possível publicar o comentário')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Não foi possível publicar o comentário')
     }
   }
 
@@ -293,8 +299,10 @@ function ObraComentariosSection({
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Escreva seu comentário..."
+            maxLength={PUBLIC_COMMENT_MAX_LENGTH}
             className="min-h-[88px] resize-y bg-elevated"
           />
+          <p className="text-xs text-text-muted">{PUBLIC_COMMENT_RULES_HINT}</p>
           <Button size="sm" onClick={() => void handleSubmit()} disabled={publicar.isPending}>
             {publicar.isPending ? (
               <>
@@ -329,12 +337,45 @@ function ObraComentariosSection({
                     </time>
                   </div>
                   <p className="mt-1 text-base leading-relaxed text-text">{c.texto}</p>
+                  {isStaff && c.usuario_id !== usuarioId && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 h-auto px-0 text-xs font-semibold text-error hover:bg-transparent"
+                      onClick={() => setModerarId(c.id)}
+                      disabled={moderar.isPending}
+                    >
+                      Remover (moderação)
+                    </Button>
+                  )}
                 </div>
               </div>
             </li>
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={moderarId !== null}
+        onOpenChange={(open) => {
+          if (!open) setModerarId(null)
+        }}
+        title="Remover comentário indevido"
+        description="Como professor ou administrador, você pode retirar este comentário público. Deseja continuar?"
+        confirmLabel="Remover"
+        loading={moderar.isPending}
+        onConfirm={() => {
+          if (!moderarId) return
+          void moderar
+            .mutateAsync(moderarId)
+            .then(() => {
+              setModerarId(null)
+              toast.success('Comentário removido pela moderação')
+            })
+            .catch(() => toast.error('Não foi possível remover o comentário'))
+        }}
+      />
     </section>
   )
 }

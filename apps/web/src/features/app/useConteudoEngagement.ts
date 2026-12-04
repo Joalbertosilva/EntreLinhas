@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Interacao, InteracaoComAutor, TipoInteracao } from '@tcc-sistema/types'
+import { validatePublicCommentText } from '@tcc-sistema/schemas'
 import { supabase } from '@/lib/supabase'
 
 export function useMinhaCurtida(conteudoId: string, usuarioId: string | undefined) {
@@ -102,12 +103,19 @@ export function useSalvarInteracao(conteudoId: string, usuarioId: string | undef
     }) => {
       if (!usuarioId) throw new Error('Sessão inválida')
 
+      let texto = input.texto.trim()
+      if (input.tipo_interacao === 'comentario_livre') {
+        const checked = validatePublicCommentText(texto)
+        if (!checked.ok) throw new Error(checked.message)
+        texto = checked.value
+      }
+
       const payload = {
         usuario_id: usuarioId,
         conteudo_id: conteudoId,
         tipo_interacao: input.tipo_interacao,
         tema_id: input.tipo_interacao === 'reflexao_orientada' ? input.tema_id ?? null : null,
-        texto: input.texto.trim(),
+        texto,
       }
 
       if (input.id) {
@@ -165,6 +173,26 @@ export function useExcluirInteracao(conteudoId: string, usuarioId: string | unde
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['app-minhas-interacoes', conteudoId, usuarioId] })
       queryClient.invalidateQueries({ queryKey: ['app-comentarios-publicos', conteudoId] })
+    },
+  })
+}
+
+/** Professor/admin — remove comentário público de outro usuário (RLS `interacoes_delete_staff`). */
+export function useModerarComentarioPublico(conteudoId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (interacaoId: string) => {
+      const { error } = await supabase
+        .from('interacoes')
+        .delete()
+        .eq('id', interacaoId)
+        .eq('tipo_interacao', 'comentario_livre')
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['app-comentarios-publicos', conteudoId] })
+      queryClient.invalidateQueries({ queryKey: ['app-minhas-interacoes'] })
     },
   })
 }

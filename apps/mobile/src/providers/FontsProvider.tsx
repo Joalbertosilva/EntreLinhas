@@ -5,8 +5,15 @@ import {
   PlusJakartaSans_700Bold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans'
-import { useEffect, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { configureNativeSplashFade } from '@/lib/nativeSplash'
+
+const FontsReadyContext = createContext(false)
+
+/** Fontes do Plus Jakarta prontas (ou erro — segue com fallback do sistema). */
+export function useBrandFontsReady(): boolean {
+  return useContext(FontsReadyContext)
+}
 
 /**
  * Carrega fontes em paralelo à árvore de rotas. Antes, o layout raiz dava `return null` até as fontes —
@@ -21,9 +28,11 @@ export function FontsProvider({ children }: { children: ReactNode }) {
     PlusJakartaSans_700Bold,
   })
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) configureNativeSplashFade()
-  }, [fontError, fontsLoaded])
+  const fontsReady = fontsLoaded || Boolean(fontError)
 
-  return <>{children}</>
+  useEffect(() => {
+    if (fontsReady) configureNativeSplashFade()
+  }, [fontsReady])
+
+  return <FontsReadyContext.Provider value={fontsReady}>{children}</FontsReadyContext.Provider>
 }

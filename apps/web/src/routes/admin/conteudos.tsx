@@ -29,6 +29,10 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Input } from '@/components/ui/Input'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { TIPO_CONTEUDO_ICON_COLOR, TIPO_CONTEUDO_LABEL } from '@/lib/labels'
+import { AdminPaginatedSection } from '@/components/admin/AdminPaginatedSection'
+import { NumberedPagination } from '@/components/ui/NumberedPagination'
+import { useAdminPagination } from '@/hooks/useAdminPagination'
+import { ADMIN_PAGE_SIZES, paginationRangeLabel } from '@/lib/adminPagination'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/admin/conteudos')({
@@ -78,6 +82,9 @@ function ConteudosPage() {
       return matchSearch && matchTipo
     })
   }, [conteudos, search, filterTipo])
+
+  const listResetKey = `${search}|${filterTipo}`
+  const pagination = useAdminPagination(filtered, ADMIN_PAGE_SIZES.conteudos, listResetKey)
 
   const deleteContent = useMutation({
     mutationFn: async (item: Conteudo) => {
@@ -205,8 +212,9 @@ function ConteudosPage() {
           )}
         </div>
       ) : (
+        <AdminPaginatedSection page={pagination.page}>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((c) => {
+          {pagination.pageItems.map((c) => {
             const Icon = TIPO_ICONS[c.tipo]
             return (
               <Card
@@ -307,11 +315,26 @@ function ConteudosPage() {
             )
           })}
         </div>
+        {pagination.showPagination ? (
+          <Card className="mt-4 overflow-hidden p-0">
+            <NumberedPagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalItems}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.goToPage}
+              className="border-t-0"
+            />
+          </Card>
+        ) : null}
+        </AdminPaginatedSection>
       )}
 
       {!isLoading && filtered.length > 0 && (
         <p className="mt-6 text-center text-xs text-text-muted">
-          {filtered.length} de {conteudos?.length ?? 0} conteúdo(s)
+          {pagination.showPagination
+            ? `${paginationRangeLabel(pagination.page, pagination.pageSize, pagination.totalItems)} · catálogo com ${conteudos?.length ?? 0} item(ns)`
+            : `${filtered.length} de ${conteudos?.length ?? 0} conteúdo(s)`}
         </p>
       )}
 

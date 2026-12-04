@@ -151,9 +151,12 @@ export function AdminLayout() {
   )
 
   return (
-    <div className="platform-bg relative flex min-h-screen">
+    <div className="platform-bg relative flex h-screen max-h-[100dvh] overflow-hidden">
       <SkipLink />
-      <aside className="hidden w-[232px] shrink-0 flex-col border-r border-border bg-white lg:flex" aria-label="Menu lateral">
+      <aside
+        className="hidden h-full w-[232px] shrink-0 flex-col overflow-y-auto border-r border-border bg-white lg:flex"
+        aria-label="Menu lateral"
+      >
         {sidebar}
       </aside>
 
@@ -175,7 +178,7 @@ export function AdminLayout() {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center gap-2 border-b border-primary/10 bg-white/90 px-3 py-2 backdrop-blur-sm sm:gap-3 sm:px-4 lg:px-8">
           <Button
             variant="ghost"
@@ -206,7 +209,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main id="conteudo-principal" className="flex-1 overflow-auto" tabIndex={-1}>
+        <main id="conteudo-principal" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden" tabIndex={-1}>
           <div key={pathname} className="page-enter mx-auto max-w-5xl px-4 py-7 lg:px-8 lg:py-9">
             <Outlet />
           </div>

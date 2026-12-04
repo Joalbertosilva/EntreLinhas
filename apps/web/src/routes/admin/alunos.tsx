@@ -24,6 +24,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/Table'
+import { AdminPaginatedSection } from '@/components/admin/AdminPaginatedSection'
+import { NumberedPagination } from '@/components/ui/NumberedPagination'
+import { useAdminPagination } from '@/hooks/useAdminPagination'
+import { ADMIN_PAGE_SIZES } from '@/lib/adminPagination'
 
 interface EvolucaoAluno {
   usuario_id: string
@@ -107,6 +111,8 @@ function AlunosPage() {
     )
   }, [alunos, search])
 
+  const pagination = useAdminPagination(filtered, ADMIN_PAGE_SIZES.alunos, search)
+
   return (
     <>
       <PageHeader
@@ -134,6 +140,7 @@ function AlunosPage() {
             ))}
           </div>
         ) : (
+          <AdminPaginatedSection page={pagination.page}>
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -155,7 +162,7 @@ function AlunosPage() {
                   }
                 />
               ) : (
-                filtered.map((a) => (
+                pagination.pageItems.map((a) => (
                   <TableRow key={a.usuario_id}>
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -242,6 +249,16 @@ function AlunosPage() {
               )}
             </TableBody>
           </Table>
+          {pagination.showPagination ? (
+            <NumberedPagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalItems}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.goToPage}
+            />
+          ) : null}
+          </AdminPaginatedSection>
         )}
       </Card>
     </>

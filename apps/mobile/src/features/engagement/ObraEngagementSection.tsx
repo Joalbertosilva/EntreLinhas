@@ -9,11 +9,13 @@ import {
 } from '@/features/engagement/PublicCommentsUI'
 import {
   useMinhaObraCurtida,
+  useModerarObraComentario,
   useObraComentarios,
   usePublicarObraComentario,
   useToggleObraCurtida,
 } from '@/features/engagement/useObraEngagement'
-import { podeComentarPublicamente } from '@/lib/perfilLabels'
+import { PUBLIC_COMMENT_RULES_HINT } from '@tcc-sistema/schemas'
+import { isStaffPerfil, podeComentarPublicamente } from '@/lib/perfilLabels'
 import { SCREEN_HORIZONTAL_PADDING } from '@/lib/layout'
 import { useAuth } from '@/providers/AuthProvider'
 
@@ -34,7 +36,9 @@ export function ObraEngagementSection({
   const toggle = useToggleObraCurtida(obraId, usuarioId)
   const { data: comentarios = [], isLoading } = useObraComentarios(obraId)
   const publicar = usePublicarObraComentario(obraId, usuarioId)
+  const moderar = useModerarObraComentario(obraId)
   const { profile } = useAuth()
+  const isStaff = isStaffPerfil(profile?.perfil)
   const podeComentar = Boolean(usuarioId) && podeComentarPublicamente(profile?.perfil)
   const [texto, setTexto] = useState('')
   const curtido = Boolean(minha)
@@ -69,6 +73,25 @@ export function ObraEngagementSection({
     }
   }
 
+  const handleModerar = (id: string) => {
+    Alert.alert(
+      'Remover comentário indevido',
+      'Como professor ou administrador, você pode retirar este comentário público. Deseja continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Remover',
+          style: 'destructive',
+          onPress: () => {
+            void moderar.mutateAsync(id).catch(() => {
+              Alert.alert('Erro', 'Não foi possível remover o comentário.')
+            })
+          },
+        },
+      ],
+    )
+  }
+
   return (
     <View style={{ marginHorizontal: SCREEN_HORIZONTAL_PADDING }} className="mt-6 pb-2">
       <View className="mb-5 flex-row flex-wrap items-center gap-3">
@@ -91,6 +114,7 @@ export function ObraEngagementSection({
 
       <PublicCommentsSectionShell
         totalLabel={totalLabel}
+        rulesHint={PUBLIC_COMMENT_RULES_HINT}
         isLoading={isLoading}
         composer={
           podeComentar ? (
@@ -113,6 +137,10 @@ export function ObraEngagementSection({
                 texto={c.texto}
                 createdAt={c.created_at}
                 isMine={c.usuario_id === usuarioId}
+                onModerateRemove={
+                  isStaff && c.usuario_id !== usuarioId ? () => handleModerar(c.id) : undefined
+                }
+                moderating={moderar.isPending}
               />
             ))}
           </View>

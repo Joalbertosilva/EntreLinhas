@@ -81,8 +81,6 @@ const ANCHOR_COPY: Record<
 
 interface CatalogVideoStripProps {
   section: HomeSectionConfig
-  /** Último bloco da home — menos margem inferior antes da tab bar. */
-  isLastOnHome?: boolean
   /** Auto-play do carrossel — desliga quando a aba Home perde o foco (evita tremer o scroll). */
   motionEnabled?: boolean
 }
@@ -387,11 +385,7 @@ function CatalogVideoCarousel({
 }
 
 /** Carrossel único de vídeos vinculados ao catálogo (paridade com a web). */
-export function CatalogVideoStrip({
-  section,
-  isLastOnHome = false,
-  motionEnabled = true,
-}: CatalogVideoStripProps) {
+export function CatalogVideoStrip({ section, motionEnabled = true }: CatalogVideoStripProps) {
   const router = useRouter()
   const { width: screenWidth } = useWindowDimensions()
   const anchor = section.catalogAnchor
@@ -407,17 +401,12 @@ export function CatalogVideoStrip({
   const copy = ANCHOR_COPY[anchor]
   const carouselWidth = screenWidth - SCREEN_HORIZONTAL_PADDING * 2
   const { cardHeight } = catalogVideoCardLayout(carouselWidth)
-  const bottomMargin = isLastOnHome ? 0 : SECTION_GAP
-  const sectionSlotHeight = CATALOG_VIDEO_SECTION_HEADER_HEIGHT + 14 + cardHeight
-
   if (isLoading && !isFetched) {
     return (
       <View
         style={{
-          marginBottom: bottomMargin,
+          marginBottom: SECTION_GAP,
           marginTop: -4,
-          height: sectionSlotHeight,
-          maxHeight: sectionSlotHeight,
           overflow: 'hidden',
         }}
         collapsable={false}
@@ -445,11 +434,8 @@ export function CatalogVideoStrip({
   return (
     <View
       style={{
-        marginBottom: bottomMargin,
+        marginBottom: SECTION_GAP,
         marginTop: -4,
-        height: sectionSlotHeight,
-        maxHeight: sectionSlotHeight,
-        overflow: 'hidden',
       }}
       collapsable={false}
     >

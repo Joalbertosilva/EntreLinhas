@@ -20,10 +20,21 @@ if [[ ! -x "$EAS" ]]; then
   exit 1
 fi
 cd "$ROOT/apps/mobile"
-# --no-wait: não bloqueia horas no terminal (acompanhe em expo.dev → Builds).
-DEFAULT_ARGS=(--profile preview --platform android --no-wait)
-if (($# == 0)); then
-  exec "$EAS" build "${DEFAULT_ARGS[@]}"
+# Padrão: --no-wait (não bloqueia o terminal). Para esperar o APK no fim: MOBILE_EAS_WAIT=1 pnpm mobile:build:apk
+WAIT="${MOBILE_EAS_WAIT:-}"
+if [[ "$WAIT" == "1" ]]; then
+  DEFAULT_ARGS=(--profile preview --platform android)
 else
-  exec "$EAS" build "${DEFAULT_ARGS[@]}" "$@"
+  DEFAULT_ARGS=(--profile preview --platform android --no-wait)
+fi
+if (($# == 0)); then
+  "$EAS" build "${DEFAULT_ARGS[@]}"
+else
+  "$EAS" build "${DEFAULT_ARGS[@]}" "$@"
+fi
+if [[ "$WAIT" != "1" ]]; then
+  echo ""
+  echo "O build continua na nuvem. Baixe o APK só quando o status for FINISHED em expo.dev → Builds."
+  echo "Instale esse APK (desinstale o app antigo antes). Versão esperada: app.json version + android.versionCode."
+  echo "Para o terminal esperar e mostrar o link do artefato: MOBILE_EAS_WAIT=1 pnpm mobile:build:apk"
 fi
