@@ -119,26 +119,40 @@ export function HomeProgressCard({
               </Text>
             ) : null}
 
-            <View className="mt-5 flex-row gap-2.5">
+            <View className="mt-5 flex-col gap-2.5">
               <Pressable
                 onPress={() => router.push('/(aluno)/progresso')}
-                className="min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-full py-3.5 active:opacity-90"
+                className="flex-row items-center justify-center gap-2 rounded-full px-4 py-3.5 active:opacity-90"
                 style={{ backgroundColor: JOURNEY_BTN_JORNADA }}
                 accessibilityRole="button"
                 accessibilityLabel="Minha jornada"
               >
-                <LineChart color="#ffffff" size={16} strokeWidth={2} />
-                <Text className="font-sans-bold text-[13px] text-white">Minha jornada</Text>
+                <LineChart color="#ffffff" size={18} strokeWidth={2} />
+                <Text
+                  className="font-sans-bold text-sm text-white"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
+                  Minha jornada
+                </Text>
               </Pressable>
               <Pressable
                 onPress={() => router.push('/(aluno)/minha-obra')}
-                className="min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-full py-3.5 active:opacity-90"
+                className="flex-row items-center justify-center gap-2 rounded-full px-4 py-3.5 active:opacity-90"
                 style={{ backgroundColor: JOURNEY_BTN_OBRAS }}
                 accessibilityRole="button"
                 accessibilityLabel="Minhas obras"
               >
-                <BookOpen color="#ffffff" size={16} strokeWidth={2} />
-                <Text className="font-sans-bold text-[13px] text-white">Minhas obras</Text>
+                <BookOpen color="#ffffff" size={18} strokeWidth={2} />
+                <Text
+                  className="font-sans-bold text-sm text-white"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
+                  Minhas obras
+                </Text>
               </Pressable>
             </View>
           </View>

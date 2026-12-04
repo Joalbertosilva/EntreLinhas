@@ -10,9 +10,14 @@ const obraExportNative = path.resolve(projectRoot, '../../packages/obra-export/s
 config.server = {
   ...config.server,
   port: 8081,
-  host: '0.0.0.0',
 }
 const scaledRnEntry = path.resolve(projectRoot, 'src/lib/react-native-scaled.ts')
+
+/** Só o código do app usa Text/Input escalados — dependências precisam do RN real (ex.: TextInput.State no RNGH). */
+function isMobileAppSource(originModulePath) {
+  if (!originModulePath.startsWith(`${projectRoot}${path.sep}`)) return false
+  return !originModulePath.includes(`${path.sep}node_modules${path.sep}`)
+}
 
 config.resolver.extraNodeModules = {
   ...config.resolver.extraNodeModules,
@@ -41,10 +46,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
   }
 
-  if (
-    moduleName === 'react-native' &&
-    !context.originModulePath.includes(`${path.sep}node_modules${path.sep}react-native${path.sep}`)
-  ) {
+  if (moduleName === 'react-native' && isMobileAppSource(context.originModulePath)) {
     return {
       filePath: scaledRnEntry,
       type: 'sourceFile',

@@ -17,6 +17,7 @@ import {
   saveFontScale,
   type FontScale,
 } from '@/features/accessibility/accessibilityStorage'
+import { capScaledFontSize } from '@/lib/deviceTypography'
 
 interface AccessibilityContextValue {
   modeEnabled: boolean
@@ -130,5 +131,5 @@ export function useAccessibility() {
 
 export function useScaledFont(baseSize: number) {
   const { fontMultiplier } = useAccessibility()
-  return Math.round(baseSize * fontMultiplier)
+  return capScaledFontSize(baseSize, fontMultiplier)
 }

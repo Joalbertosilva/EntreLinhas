@@ -73,10 +73,12 @@ export default function ObraDetailScreen() {
               <View ref={scrollViewportRef} className="flex-1">
               <ScrollView
                 ref={scrollRef}
+                nestedScrollEnabled
                 style={{ flex: 1 }}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="interactive"
-                contentContainerStyle={{ paddingBottom: scrollPaddingBottom }}
+                showsVerticalScrollIndicator
+                contentContainerStyle={{ paddingBottom: scrollPaddingBottom, flexGrow: 1 }}
               >
                 <View
                   className="items-center bg-accent-light/40 py-6"
@@ -102,7 +104,7 @@ export default function ObraDetailScreen() {
                 </View>
 
                 <View style={{ paddingHorizontal: SCREEN_HORIZONTAL_PADDING }} className="gap-2 pt-5">
-                  <Text className="font-sans-semibold text-xs uppercase tracking-wider text-accent-hover">
+                  <Text className="font-sans-semibold text-sm uppercase tracking-wider text-accent-hover">
                     Obra da comunidade
                   </Text>
                   <Text className="font-sans-bold text-xl text-brand-navy">{data.titulo}</Text>
@@ -110,7 +112,7 @@ export default function ObraDetailScreen() {
                     <Text className="font-sans text-base text-text-muted">por {data.autorNome}</Text>
                   ) : null}
                   <View className="mt-1 flex-row flex-wrap items-center gap-3">
-                    <Text className="font-sans-medium text-xs uppercase tracking-wide text-primary">
+                    <Text className="font-sans-medium text-sm uppercase tracking-wide text-primary">
                       {TIPO_OBRA_LABEL[data.tipo]}
                     </Text>
                     {data.curtidas_count > 0 ? (

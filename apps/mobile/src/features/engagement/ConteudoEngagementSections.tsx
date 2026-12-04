@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { A11yText, useA11yFontSize } from '@/components/ui/A11yText'
+import { A11yText } from '@/components/ui/A11yText'
 import type { NativeViewRef } from '@/lib/nativeRefs'
 import { CommentComposerBox } from '@/components/ui/CommentComposerBox'
 import {
@@ -141,8 +141,6 @@ function ReflexaoCard({
   const { frase, reflexao, pergunta, rotulo } = getReflexaoDisplay(tema)
   const { audioEnabled } = useAccessibility()
   const { toggleSpeak, isSpeaking } = useSpeechContext()
-  const inputFontSize = useA11yFontSize(16)
-
   const textoParaOuvir = [frase, reflexao, pergunta].filter(Boolean).join('. ')
 
   const handleOuvir = () => {
@@ -261,12 +259,10 @@ function ReflexaoCard({
             multiline
             textAlignVertical="top"
             style={{
-              fontSize: inputFontSize,
-              lineHeight: Math.round(inputFontSize * 1.5),
               paddingVertical: Platform.OS === 'ios' ? 12 : 10,
               minHeight: 100,
             }}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 font-sans text-text"
+            className="w-full rounded-xl border border-border bg-surface px-4 py-3 font-sans text-base leading-normal text-text"
           />
           <A11yText size={12} className="mt-2 font-sans text-text-muted">
             Não existe resposta certa ou errada — o importante é o que a leitura significa para você.

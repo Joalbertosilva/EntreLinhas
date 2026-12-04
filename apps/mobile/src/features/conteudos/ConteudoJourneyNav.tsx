@@ -38,7 +38,13 @@ export function ConteudoJourneyNav({ steps, onGo, className }: ConteudoJourneyNa
 
   return (
     <View style={{ marginHorizontal: SCREEN_HORIZONTAL_PADDING }} className={cn('mt-4', className)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ gap: 8, paddingRight: 8 }}
+      >
         {steps.map((step) => {
           const Icon = step.icon
           return (
@@ -47,7 +53,7 @@ export function ConteudoJourneyNav({ steps, onGo, className }: ConteudoJourneyNa
               onPress={() => onGo(step.id)}
               accessibilityRole="button"
               accessibilityLabel={`Ir para ${step.label}`}
-              className="flex-row items-center gap-1.5 rounded-full border border-primary/20 bg-white px-4 py-2 active:bg-primary-light/40"
+              className="flex-row items-center gap-1.5 rounded-full border border-primary/20 bg-white px-4 py-2.5 active:bg-primary-light/40"
             >
               <Icon color="#1c756a" size={16} strokeWidth={1.75} />
               <Text className="font-sans-semibold text-sm text-primary">{step.label}</Text>

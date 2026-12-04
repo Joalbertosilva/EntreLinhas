@@ -7,9 +7,9 @@ const AUDIO_KEY = 'entrelinhas-a11y-audio'
 
 export const FONT_SCALE_MULTIPLIER: Record<FontScale, number> = {
   normal: 1,
-  large: 1.12,
-  xlarge: 1.25,
-  xxlarge: 1.5,
+  large: 1.06,
+  xlarge: 1.12,
+  xxlarge: 1.18,
 }
 
 export async function loadFontScale(): Promise<FontScale> {

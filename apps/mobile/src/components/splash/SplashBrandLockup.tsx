@@ -1,13 +1,17 @@
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect } from 'react'
-import { Text, View } from 'react-native'
+import { Text, View, useWindowDimensions } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
 import { SplashAccentLine } from '@/components/splash/SplashAmbientBackground'
 import { BRAND } from '@/lib/brandTheme'
 import { BRAND_INSTITUTION, BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand'
 
 export function SplashBrandLockup() {
+  const { width: screenWidth } = useWindowDimensions()
+  const logoWidth = Math.min(Math.round(screenWidth * 0.82), 320)
+  const logoHeight = Math.round(logoWidth * (82 / 248))
+
   const markScale = useSharedValue(0.6)
   const markOpacity = useSharedValue(0)
   const logoOpacity = useSharedValue(0)
@@ -72,8 +76,8 @@ export function SplashBrandLockup() {
             }}
           >
             <Image
-              source={require('../../../assets/images/favicon.png')}
-              style={{ width: 38, height: 38 }}
+              source={require('../../../assets/images/app-icon-manifest.png')}
+              style={{ width: 44, height: 44 }}
               contentFit="contain"
               accessibilityLabel={BRAND_NAME}
             />
@@ -84,7 +88,7 @@ export function SplashBrandLockup() {
       <Animated.View style={[logoStyle, { marginTop: 22, width: '100%', alignItems: 'center' }]}>
         <Image
           source={require('../../../assets/images/entrelinhas-logo.png')}
-          style={{ width: 248, height: 82, maxWidth: '92%' }}
+          style={{ width: logoWidth, height: logoHeight, maxWidth: '100%' }}
           contentFit="contain"
           accessibilityLabel={BRAND_NAME}
         />
@@ -97,8 +101,8 @@ export function SplashBrandLockup() {
           style={{
             textAlign: 'center',
             fontFamily: 'PlusJakartaSans_600SemiBold',
-            fontSize: 17,
-            lineHeight: 26,
+            fontSize: 18,
+            lineHeight: 27,
             color: BRAND.navy,
             letterSpacing: 0.2,
           }}
@@ -109,7 +113,7 @@ export function SplashBrandLockup() {
           style={{
             marginTop: 10,
             textAlign: 'center',
-            fontSize: 10,
+            fontSize: 12,
             fontFamily: 'PlusJakartaSans_600SemiBold',
             letterSpacing: 2.4,
             textTransform: 'uppercase',

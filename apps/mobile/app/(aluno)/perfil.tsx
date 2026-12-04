@@ -61,13 +61,17 @@ export default function PerfilScreen() {
     <>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true }} />
       <A11yScreen>
-        <PlatformBackground style={{ paddingTop: insets.top }}>
+        <PlatformBackground className="flex-1" style={{ paddingTop: insets.top }}>
           <ScreenBackHeader title="Minha conta" subtitle="Seu perfil, jornada e preferências" />
           <ScrollView
+            style={{ flex: 1 }}
+            showsVerticalScrollIndicator
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
               paddingTop: 8,
               paddingBottom: scrollPaddingBottom,
               paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
+              flexGrow: 0,
             }}
           >
             <LinearGradient
@@ -242,9 +246,16 @@ export default function PerfilScreen() {
 
 function MiniStat({ label, value }: { label: string; value: number }) {
   return (
-    <View className="min-w-0 flex-1 items-center rounded-xl bg-white/70 py-3">
+    <View className="min-w-0 flex-1 items-center rounded-xl bg-white/70 px-1 py-3">
       <Text className="font-sans-bold text-lg text-brand-navy">{value}</Text>
-      <Text className="font-sans-medium text-[10px] uppercase tracking-wide text-text-muted">{label}</Text>
+      <Text
+        className="text-center font-sans-medium text-[11px] uppercase tracking-wide text-text-muted"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >
+        {label}
+      </Text>
     </View>
   )
 }

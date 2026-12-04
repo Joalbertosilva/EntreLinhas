@@ -1,0 +1,14 @@
+# Upload EAS — monorepo (instalação roda na raiz; não enviar artefatos pesados)
+.git
+.cursor
+**/.cursor
+**/node_modules
+**/.gradle
+apps/mobile/android
+apps/mobile/ios
+apps/web/dist
+supabase/.temp
+apps/mobile/.expo
+**/*.log
+.pydeps
+.tmp-bundle

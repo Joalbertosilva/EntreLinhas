@@ -32,6 +32,8 @@
     "mobile:run:android": "pnpm --filter @tcc-sistema/mobile run run:android",
     "mobile:login": "node node_modules/expo/bin/cli login",
     "mobile:whoami": "node node_modules/expo/bin/cli whoami",
+    "mobile:eas:env": "pnpm --filter @tcc-sistema/mobile exec eas env:push --environment preview --path .env",
+    "mobile:build:apk": "bash scripts/mobile-eas-build-apk.sh",
     "premobile:dev": "node scripts/verify-deps.mjs",
     "test": "pnpm --filter @tcc-sistema/schemas test",
     "test:schemas": "pnpm --filter @tcc-sistema/schemas test"
