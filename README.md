@@ -159,7 +159,7 @@ supabase --version
 
 ```bash
 git clone <url-do-repositorio>
-cd tcc-sistema
+cd EntreLinhas 
 pnpm install
 cp .env.example apps/web/.env.local   # preencher com credenciais da nuvem
 pnpm web:dev                          # → http://localhost:5173
