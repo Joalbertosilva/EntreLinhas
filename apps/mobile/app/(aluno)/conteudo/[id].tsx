@@ -37,10 +37,12 @@ import type { NativeScrollViewRef, NativeViewRef } from '@/lib/nativeRefs'
 import { useKeyboardAwareScroll } from '@/lib/useKeyboardAwareScroll'
 import { useStackScreenInsets } from '@/lib/useStackScreenInsets'
 import { READER_PARAGRAPH_TEXT_PROPS } from '@/lib/readerTypography'
+import { normalizeRouteId } from '@/lib/routeParams'
 import { useUsuarioId } from '@/lib/useUsuarioId'
 
 export default function ConteudoDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id: rawId } = useLocalSearchParams<{ id: string | string[] }>()
+  const id = normalizeRouteId(rawId)
   const { insets, scrollPaddingBottom: stackScrollPadding } = useStackScreenInsets()
   const usuarioId = useUsuarioId()
   const { data, isLoading, isError } = useConteudoDetail(id)
@@ -138,7 +140,8 @@ export default function ConteudoDetailScreen() {
                 keyboardDismissMode="interactive"
                 onScroll={onScroll}
                 scrollEventThrottle={16}
-                contentContainerStyle={{ paddingBottom: scrollPaddingBottom }}
+                showsVerticalScrollIndicator
+                contentContainerStyle={{ paddingBottom: scrollPaddingBottom, flexGrow: 1 }}
               >
                 <LinearGradient
                   colors={['#e8f7f4', '#fafefc', '#ffffff']}
@@ -180,7 +183,7 @@ export default function ConteudoDetailScreen() {
                       </Pressable>
                     ) : null}
 
-                    <Text className="font-sans-semibold text-xs uppercase tracking-wider text-primary">
+                    <Text className="font-sans-semibold text-sm uppercase tracking-wider text-primary">
                       {TIPO_CONTEUDO_LABEL[data.tipo as keyof typeof TIPO_CONTEUDO_LABEL]}
                     </Text>
                     <Text className="mt-1 font-sans-bold text-2xl leading-tight text-brand-navy">{data.titulo}</Text>
@@ -223,7 +226,12 @@ export default function ConteudoDetailScreen() {
                     >
                       <Text className="font-sans-bold text-lg text-brand-navy">{textoPrincipalTitulo}</Text>
                     </Speakable>
-                    <BookPaginatedReader pages={bookPages} conteudoId={id} titulo={data.titulo} />
+                    <BookPaginatedReader
+                      pages={bookPages}
+                      conteudoId={id}
+                      titulo={data.titulo}
+                      omitPageTitle={textoPrincipalTitulo}
+                    />
                   </View>
                 ) : data.conteudo_textual ? (
                   <Speakable

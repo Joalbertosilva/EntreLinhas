@@ -114,6 +114,10 @@ Se o PC avisar **memória cheia**, feche Chrome/VS Code extras antes de abrir no
 
 No **iOS não dá para instalar Expo Go antigo** — só a versão da App Store (hoje SDK 58). O projeto precisa estar em **SDK 58** também (`expo ~58` no `package.json`). Depois de atualizar: `pnpm install` na raiz e `pnpm mobile:dev`.
 
+## APK Android (testes fora do Expo Go)
+
+Guia completo: [`docs/mobile-build-apk.md`](../../docs/mobile-build-apk.md) — EAS Build, perfil `preview`, instalação direta no celular.
+
 ## Fluxo inicial
 
 1. Splash animado com logo

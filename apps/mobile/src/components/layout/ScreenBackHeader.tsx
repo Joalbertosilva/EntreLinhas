@@ -33,11 +33,16 @@ export function ScreenBackHeader({ title, subtitle, onBack, rightSlot }: ScreenB
       </View>
 
       <View className="min-w-0 flex-1 items-center px-1">
-        <Text className="text-center font-sans-bold text-lg text-brand-navy" numberOfLines={1}>
+        <Text
+          className="text-center font-sans-bold text-base text-brand-navy"
+          numberOfLines={2}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
           {title}
         </Text>
         {subtitle ? (
-          <Text className="text-center font-sans text-xs text-text-muted" numberOfLines={1}>
+          <Text className="text-center font-sans text-xs text-text-muted" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}

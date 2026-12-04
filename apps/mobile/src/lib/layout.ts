@@ -20,10 +20,21 @@ export const OBRA_CARD_WIDTH = 100
 export const OBRA_COVER_HEIGHT = 136
 export const DETAIL_COVER_HEIGHT = 168
 
+/** Altura fixa da área de leitura (Resumo, Personagens, páginas do livro, etc.). */
+export const READER_TEXT_BOX_MIN_HEIGHT = 260
+export const READER_TEXT_BOX_MAX_HEIGHT = 360
+
+export function readerTextBoxHeight(windowHeight: number): number {
+  const ratio = Math.round(windowHeight * 0.38)
+  return Math.min(READER_TEXT_BOX_MAX_HEIGHT, Math.max(READER_TEXT_BOX_MIN_HEIGHT, ratio))
+}
+
 /** Tab bar — fonte única para altura real e padding de scroll. */
-export const TAB_BAR_CONTENT_HEIGHT = 52
-export const TAB_BAR_PADDING_TOP = 8
-export const TAB_BAR_MIN_BOTTOM = { ios: 16, android: 12 } as const
+export const TAB_BAR_CONTENT_HEIGHT = 56
+export const TAB_BAR_PADDING_TOP = 6
+export const TAB_BAR_MIN_BOTTOM = { ios: 18, android: 16 } as const
+/** Rótulos da tab bar — tamanho fixo (não escala) para não cortar em aparelhos estreitos. */
+export const TAB_BAR_LABEL_FONT_SIZE = 11
 /** Espaço extra abaixo do último bloco (rolagem até a tab bar, sem vão grande). */
 export const TAB_SCROLL_EXTRA = 4
 
@@ -38,8 +49,9 @@ export function tabBarBottomInset(insets: Pick<EdgeInsets, 'bottom'>) {
   return Math.max(insets.bottom, min)
 }
 
-export function tabBarContentHeight(fontMultiplier = 1) {
-  return Math.round(TAB_BAR_CONTENT_HEIGHT * fontMultiplier)
+/** Barra de abas com altura fixa — rótulos já não escalam com A+. */
+export function tabBarContentHeight(_fontMultiplier = 1) {
+  return TAB_BAR_CONTENT_HEIGHT
 }
 
 export function tabBarTotalHeight(insets: Pick<EdgeInsets, 'bottom'>, fontMultiplier = 1) {

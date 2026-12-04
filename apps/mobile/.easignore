@@ -1,0 +1,10 @@
+# Native dirs gerados no PC — a EAS faz prebuild limpo na nuvem.
+android
+ios
+
+# Artefatos locais
+.expo
+dist
+node_modules
+.env
+.env.*

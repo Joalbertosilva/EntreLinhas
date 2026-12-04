@@ -37,10 +37,12 @@ export function ProfileMenuItem({
         <View className="h-9 w-9 items-center justify-center rounded-lg" style={{ backgroundColor: bg }}>
           <Icon color={color} size={18} strokeWidth={1.75} />
         </View>
-        <View className="min-w-0 flex-1">
-          <Text className="font-sans-medium text-[15px] text-brand-navy">{label}</Text>
+        <View className="min-w-0 flex-1 shrink">
+          <Text className="font-sans-medium text-[15px] text-brand-navy" numberOfLines={2}>
+            {label}
+          </Text>
           {hint ? (
-            <Text className="mt-0.5 font-sans text-xs leading-snug text-text-muted" numberOfLines={1}>
+            <Text className="mt-0.5 font-sans text-xs leading-snug text-text-muted" numberOfLines={2}>
               {hint}
             </Text>
           ) : null}

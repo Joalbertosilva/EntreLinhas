@@ -9,17 +9,13 @@ import { A11yScreen } from '@/components/layout/A11yScreen'
 import { AuthField } from '@/components/ui/AuthField'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { useAccessibility } from '@/features/accessibility/AccessibilityProvider'
 import { useForgotPassword } from '@/features/auth/useForgotPassword'
 import { KEYBOARD_AVOIDING_BEHAVIOR } from '@/lib/layout'
 
 export function ForgotPasswordScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { fontMultiplier } = useAccessibility()
   const { control, errors, isSubmitting, enviado, submitError, submit } = useForgotPassword()
-  const titleSize = Math.round(24 * fontMultiplier)
-  const bodySize = Math.round(16 * fontMultiplier)
 
   return (
     <A11yScreen>
@@ -48,13 +44,8 @@ export function ForgotPasswordScreen() {
                   <View className="mb-4 rounded-full bg-primary-light p-3">
                     <CheckCircle2 color="#1c756a" size={28} strokeWidth={1.75} />
                   </View>
-                  <Text className="text-center font-sans-bold text-brand-navy" style={{ fontSize: titleSize }}>
-                    Pedido enviado
-                  </Text>
-                  <Text
-                    className="mt-3 text-center font-sans leading-relaxed text-text-muted"
-                    style={{ fontSize: bodySize }}
-                  >
+                  <Text className="text-center font-sans-bold text-xl text-brand-navy">Pedido enviado</Text>
+                  <Text className="mt-3 text-center font-sans text-base leading-relaxed text-text-muted">
                     Se o usuário estiver cadastrado, seu pedido foi registrado. Avise seu professor ou
                     administrador — eles verão a solicitação e redefinirão sua senha com você por perto.
                   </Text>
@@ -67,13 +58,8 @@ export function ForgotPasswordScreen() {
                 </View>
               ) : (
                 <>
-                  <Text className="font-sans-bold text-brand-navy" style={{ fontSize: titleSize }}>
-                    Esqueci minha senha
-                  </Text>
-                  <Text
-                    className="mt-2 font-sans leading-relaxed text-text-muted"
-                    style={{ fontSize: bodySize }}
-                  >
+                  <Text className="font-sans-bold text-xl text-brand-navy">Esqueci minha senha</Text>
+                  <Text className="mt-2 font-sans text-base leading-relaxed text-text-muted">
                     Informe seu nome de usuário para abrir um pedido de redefinição de senha.
                   </Text>
 

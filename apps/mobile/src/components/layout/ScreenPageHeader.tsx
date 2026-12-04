@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Speakable } from '@/features/accessibility/Speakable'
 import { SCREEN_HORIZONTAL_PADDING } from '@/lib/layout'
 import { cn } from '@/lib/cn'
@@ -28,6 +28,8 @@ export function ScreenPageHeader({
   className,
   style,
 }: ScreenPageHeaderProps) {
+  const { width } = useWindowDimensions()
+  const compactTitle = width < 380
   const label = speakLabel ?? [eyebrow, title, description].filter(Boolean).join('. ')
 
   const inner = (
@@ -37,9 +39,21 @@ export function ScreenPageHeader({
       ) : null}
       <View className="mt-0.5 flex-row items-start justify-between gap-3">
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-2xl leading-tight text-brand-navy">{title}</Text>
+          <Text
+            className={cn(
+              'font-sans-bold leading-tight text-brand-navy',
+              compactTitle ? 'text-xl' : 'text-2xl',
+            )}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+          >
+            {title}
+          </Text>
           {description ? (
-            <Text className="mt-2 font-sans text-sm leading-relaxed text-text-muted">{description}</Text>
+            <Text className="mt-2 font-sans text-sm leading-relaxed text-text-muted" numberOfLines={3}>
+              {description}
+            </Text>
           ) : null}
         </View>
         {trailing}

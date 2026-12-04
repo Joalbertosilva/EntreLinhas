@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 16.32.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "node": "22.14.0",
+      "pnpm": "11.1.2",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_NO_TYPESCRIPT_SETUP": "1"
+      }
+    },
+    "production": {
+      "channel": "production",
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  }
+}

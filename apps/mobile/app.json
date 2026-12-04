@@ -3,15 +3,18 @@
     "name": "EntreLinhas",
     "slug": "entrelinhas",
     "owner": "137588",
-    "version": "1.0.6",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon-manifest.png",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "scheme": "entrelinhas",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/entrelinhas-logo.png",
+      "image": "./assets/images/app-icon-manifest.png",
       "resizeMode": "contain",
       "backgroundColor": "#f8fbfe"
     },
@@ -21,18 +24,34 @@
       "icon": "./assets/images/app-icon-manifest.png"
     },
     "android": {
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app-icon-manifest.png",
         "backgroundColor": "#f8fbfe"
       },
       "package": "com.cesmac.entrelinhas",
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "bundler": "metro",
       "output": "static"
     },
     "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
+        }
+      ],
       "expo-router",
       "expo-secure-store",
       "expo-font",
@@ -42,15 +61,38 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#f8fbfe",
-          "image": "./assets/images/entrelinhas-logo.png",
-          "imageWidth": 260,
-          "resizeMode": "contain"
+          "image": "./assets/images/app-icon-manifest.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "ios": {
+            "backgroundColor": "#f8fbfe",
+            "image": "./assets/images/app-icon-manifest.png",
+            "imageWidth": 200,
+            "resizeMode": "contain"
+          },
+          "android": {
+            "backgroundColor": "#f8fbfe",
+            "image": "./assets/images/app-icon-manifest.png",
+            "imageWidth": 280,
+            "resizeMode": "contain"
+          }
         }
       ],
       "expo-status-bar"
     ],
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "autolinkingModuleResolution": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5ef2b02b-d43b-48a5-9056-f2cd0afeca92"
+      }
     }
   }
 }

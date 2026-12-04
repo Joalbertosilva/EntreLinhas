@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { A11yText, useA11yFontSize } from '@/components/ui/A11yText'
+import { A11yText } from '@/components/ui/A11yText'
 import type { NativeViewRef } from '@/lib/nativeRefs'
 import { CommentComposerBox } from '@/components/ui/CommentComposerBox'
 import {
@@ -20,7 +20,9 @@ import {
 } from '@/features/engagement/PublicCommentsUI'
 import { useAccessibility } from '@/features/accessibility/AccessibilityProvider'
 import { useSpeechContext } from '@/features/accessibility/SpeechProvider'
+import { podeComentarPublicamente } from '@/lib/perfilLabels'
 import { SCREEN_HORIZONTAL_PADDING } from '@/lib/layout'
+import { useAuth } from '@/providers/AuthProvider'
 import {
   useComentariosPublicos,
   useExcluirInteracao,
@@ -139,8 +141,6 @@ function ReflexaoCard({
   const { frase, reflexao, pergunta, rotulo } = getReflexaoDisplay(tema)
   const { audioEnabled } = useAccessibility()
   const { toggleSpeak, isSpeaking } = useSpeechContext()
-  const inputFontSize = useA11yFontSize(16)
-
   const textoParaOuvir = [frase, reflexao, pergunta].filter(Boolean).join('. ')
 
   const handleOuvir = () => {
@@ -259,12 +259,10 @@ function ReflexaoCard({
             multiline
             textAlignVertical="top"
             style={{
-              fontSize: inputFontSize,
-              lineHeight: Math.round(inputFontSize * 1.5),
               paddingVertical: Platform.OS === 'ios' ? 12 : 10,
               minHeight: 100,
             }}
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 font-sans text-text"
+            className="w-full rounded-xl border border-border bg-surface px-4 py-3 font-sans text-base leading-normal text-text"
           />
           <A11yText size={12} className="mt-2 font-sans text-text-muted">
             Não existe resposta certa ou errada — o importante é o que a leitura significa para você.
@@ -316,6 +314,8 @@ export function ConteudoComentariosSection({
   const { data: comentarios = [], isLoading } = useComentariosPublicos(conteudoId)
   const salvar = useSalvarInteracao(conteudoId, usuarioId)
   const excluir = useExcluirInteracao(conteudoId, usuarioId)
+  const { profile } = useAuth()
+  const podeComentar = Boolean(usuarioId) && podeComentarPublicamente(profile?.perfil)
   const [novoTexto, setNovoTexto] = useState('')
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [editTexto, setEditTexto] = useState('')
@@ -328,8 +328,18 @@ export function ConteudoComentariosSection({
     try {
       await salvar.mutateAsync({ tipo_interacao: 'comentario_livre', texto: novoTexto.trim() })
       setNovoTexto('')
-    } catch {
-      Alert.alert('Erro', 'Não foi possível publicar o comentário.')
+      Alert.alert('Comentário publicado', 'Sua mensagem já está visível para a turma.')
+    } catch (e) {
+      const msg =
+        e && typeof e === 'object' && 'message' in e && typeof e.message === 'string'
+          ? e.message
+          : e instanceof Error
+            ? e.message
+            : null
+      Alert.alert(
+        'Erro',
+        msg ?? 'Não foi possível publicar o comentário. Verifique a conexão e tente de novo.',
+      )
     }
   }
 
@@ -397,7 +407,7 @@ export function ConteudoComentariosSection({
         totalLabel={totalLabel}
         isLoading={isLoading}
         composer={
-          usuarioId ? (
+          podeComentar ? (
             <CommentComposerBox
               value={novoTexto}
               onChangeText={setNovoTexto}

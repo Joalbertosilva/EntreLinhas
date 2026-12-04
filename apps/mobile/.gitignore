@@ -1,6 +1,10 @@
 .expo/
 dist/
 node_modules/
+
+# Pastas nativas (gerar com `expo prebuild` / EAS Build — não versionar)
+/android
+/ios
 .env
 .env.local
 *.jks

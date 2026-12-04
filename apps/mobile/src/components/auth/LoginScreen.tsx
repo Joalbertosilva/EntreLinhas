@@ -11,17 +11,13 @@ import { AuthField } from '@/components/ui/AuthField'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
-import { useAccessibility } from '@/features/accessibility/AccessibilityProvider'
 import { useLogin } from '@/features/auth/useLogin'
 import { KEYBOARD_AVOIDING_BEHAVIOR } from '@/lib/layout'
 
 export function LoginScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { fontMultiplier } = useAccessibility()
   const { control, errors, isSubmitting, authError, submit } = useLogin()
-  const titleSize = Math.round(24 * fontMultiplier)
-  const bodySize = Math.round(16 * fontMultiplier)
 
   return (
     <A11yScreen>
@@ -38,13 +34,15 @@ export function LoginScreen() {
             <BrandLogo className="mb-8" />
 
             <View className="rounded-2xl border border-border/80 bg-white/95 p-6 shadow-sm">
-              <Text className="font-sans-bold text-brand-navy" style={{ fontSize: titleSize }}>
+              <Text
+                className="font-sans-bold text-xl text-brand-navy"
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+              >
                 Boas-vindas
               </Text>
-              <Text
-                className="mt-2 font-sans leading-relaxed text-text-muted"
-                style={{ fontSize: bodySize }}
-              >
+              <Text className="mt-2 font-sans text-base leading-relaxed text-text-muted">
                 Use seu usuário e senha para entrar na plataforma.
               </Text>
 
